@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latin Irregular Adjectives</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel for Classical Roman headers, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        classical: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        parchment: {
+                            50: '#FDFBF7',
+                            100: '#F7F2E7',
+                            200: '#EDE3CE',
+                            300: '#DFCEAD',
+                        },
+                        roman: {
+                            red: '#8B1E24',
+                            redHover: '#70161B',
+                            gold: '#C59B27',
+                            slate: '#2C333A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-parchment-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-roman-red selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-roman-red text-white shadow-md border-b-4 border-roman-gold">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-roman-gold/50 flex items-center justify-center text-roman-gold text-xl shrink-0">
+                    <i class="fa-solid fa-landmark"></i>
+                </div>
+                <div>
+                    <h1 class="font-classical text-xl sm:text-2xl font-bold tracking-wide text-white">
+                        Irregular Latin Adjectives
+                    </h1>
+                    <p class="text-xs sm:text-sm text-parchment-200">
+                        Comparative &amp; Superlative Degrees
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-black/20 p-1 rounded-xl border border-white/10 w-full sm:w-auto justify-center" role="tablist">
+                <button id="tab-chart" onclick="switchTab('chart')" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-roman-red shadow-sm">
+                    <i class="fa-solid fa-table-columns mr-1.5"></i>Chart Drill
+                </button>
+                <button id="tab-flashcards" onclick="switchTab('flashcards')" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-parchment-100 hover:text-white">
+                    <i class="fa-solid fa-clone mr-1.5"></i>Flashcards
+                </button>
+                <button id="tab-reference" onclick="switchTab('reference')" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-parchment-100 hover:text-white">
+                    <i class="fa-solid fa-book-open mr-1.5"></i>Study Guide
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Custom Notification Toast (Replaces alert) -->
+        <div id="toast-banner" class="hidden mb-6 p-4 rounded-xl border shadow-sm transition-all duration-300 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <i id="toast-icon" class="fa-solid fa-circle-info text-lg"></i>
+                <p id="toast-message" class="text-sm font-medium"></p>
+            </div>
+            <button onclick="hideToast()" class="text-current opacity-70 hover:opacity-100 p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: PRIMARY PRACTICE CHART             -->
+        <!-- ========================================== -->
+        <section id="view-chart" class="space-y-6">
+            
+            <!-- Instructions & Controls Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-parchment-300 p-4 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-parchment-200">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>Degrees of Comparison Chart</span>
+                            <span id="score-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                0 / 10 Correct
+                            </span>
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Enter the Latin dictionary entry for the comparative and superlative degrees. Flexible punctuation and endings are accepted.
+                        </p>
+                    </div>
+
+                    <!-- Mode / Order Options -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="shuffleRows()" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-parchment-100 hover:bg-parchment-200 text-slate-800 border border-parchment-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-shuffle text-roman-red"></i>
+                            <span>Shuffle Order</span>
+                        </button>
+                        <button onclick="clearChart()" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left text-slate-500"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Practice Table -->
+                <div class="mt-5 overflow-x-auto rounded-xl border border-parchment-300">
+                    <table class="w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="bg-parchment-100 text-slate-800 border-b border-parchment-300 text-xs sm:text-sm uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-bold w-1/4">
+                                    Positive <span class="block text-[11px] font-normal normal-case text-slate-500">Dictionary Form &amp; Meaning</span>
+                                </th>
+                                <th class="py-3.5 px-4 font-bold w-[37.5%]">
+                                    Comparative <span class="block text-[11px] font-normal normal-case text-slate-500">e.g., better, rather good</span>
+                                </th>
+                                <th class="py-3.5 px-4 font-bold w-[37.5%]">
+                                    Superlative <span class="block text-[11px] font-normal normal-case text-slate-500">e.g., best, very good</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="chart-tbody" class="divide-y divide-parchment-200 bg-white">
+                            <!-- Rows dynamically rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="checkAllAnswers()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl font-semibold text-white bg-roman-red hover:bg-roman-redHover shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Check Answers</span>
+                        </button>
+                        <button onclick="revealAnswers()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-medium text-slate-700 bg-parchment-100 hover:bg-parchment-200 border border-parchment-300 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-eye text-slate-600"></i>
+                            <span>Reveal All</span>
+                        </button>
+                        <button id="toggle-nb-btn" onclick="toggleNotaBene()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-medium text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-lightbulb text-amber-600"></i>
+                            <span>Show Grammar Tip</span>
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-slate-500 flex items-center gap-1.5 justify-center sm:justify-end">
+                        <i class="fa-regular fa-keyboard"></i>
+                        <span>Press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono">Enter</kbd> in any box to check answers</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grammar Tip Callout for Multus (Hidden by default) -->
+            <div id="nota-bene-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3.5">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div class="text-sm text-amber-950">
+                        <p class="font-semibold">Nota Bene on <em>multus, -a, -um</em> ("much, many"):</p>
+                        <p class="mt-1 text-amber-900/90 leading-relaxed">
+                            In the singular, the comparative of <em>multus</em> is a neuter noun taking a partitive genitive: <strong class="font-semibold">plūs, plūris</strong> (or <code class="bg-amber-100 px-1 rounded text-xs">plus, -ris</code> / <code class="bg-amber-100 px-1 rounded text-xs">plus, pluris</code>). In the plural, it behaves as a normal 3rd-declension comparative adjective: <strong class="font-semibold">plūrēs, plūra</strong>. Both singular and plural forms are accepted in the chart!
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleNotaBene()" class="text-amber-800/70 hover:text-amber-950 p-1 shrink-0" title="Hide tip">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: FLASHCARD DRILL MODE               -->
+        <!-- ========================================== -->
+        <section id="view-flashcards" class="hidden space-y-6">
+            <div class="max-w-xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-parchment-300 p-6 sm:p-8 text-center">
+                    <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500 mb-6">
+                        <span id="fc-counter">Card 1 of 5</span>
+                        <span class="px-2.5 py-1 rounded-full bg-parchment-100 text-roman-red">Active Recall</span>
+                    </div>
+
+                    <!-- Flashcard Display -->
+                    <div id="flashcard-box" onclick="flipFlashcard()" class="cursor-pointer min-h-[240px] rounded-2xl bg-parchment-50 border-2 border-parchment-300 hover:border-roman-gold transition-all p-6 flex flex-col items-center justify-center select-none shadow-inner">
+                        <div id="fc-front">
+                            <span class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Positive Adjective</span>
+                            <h3 id="fc-word" class="font-classical text-3xl sm:text-4xl font-bold text-slate-900 mt-2">
+                                bonus, -a, -um
+                            </h3>
+                            <p id="fc-meaning" class="text-slate-600 italic mt-2 text-lg">good</p>
+                            <p class="mt-6 text-xs text-roman-red font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-hand-pointer"></i> Tap card to reveal Comparative &amp; Superlative
+                            </p>
+                        </div>
+
+                        <div id="fc-back" class="hidden w-full space-y-4">
+                            <div>
+                                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Comparative</span>
+                                <p id="fc-comp" class="text-2xl font-bold text-roman-red mt-0.5">melior, -ius</p>
+                                <p id="fc-comp-meaning" class="text-xs text-slate-500">better</p>
+                            </div>
+                            <div class="border-t border-parchment-200 pt-4">
+                                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Superlative</span>
+                                <p id="fc-sup" class="text-2xl font-bold text-emerald-800 mt-0.5">optimus, -a, -um</p>
+                                <p id="fc-sup-meaning" class="text-xs text-slate-500">best, very good</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Navigation -->
+                    <div class="mt-6 flex items-center justify-between gap-3">
+                        <button onclick="prevCard()" class="flex-1 py-3 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 font-medium text-slate-700 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Previous
+                        </button>
+                        <button onclick="flipFlashcard()" class="py-3 px-5 rounded-xl bg-parchment-100 hover:bg-parchment-200 border border-parchment-300 font-semibold text-slate-800 transition">
+                            Flip
+                        </button>
+                        <button onclick="nextCard()" class="flex-1 py-3 px-4 rounded-xl bg-roman-red hover:bg-roman-redHover text-white font-medium transition flex items-center justify-center gap-2">
+                            Next <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: REFERENCE GUIDE                    -->
+        <!-- ========================================== -->
+        <section id="view-reference" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-parchment-300 p-5 sm:p-6">
+                <h2 class="text-xl font-bold text-slate-900 mb-2">Complete Reference Paradigm</h2>
+                <p class="text-sm text-slate-600 mb-5">
+                    Review the standard principal parts, meanings, and English derivatives for these five essential irregular Latin adjectives.
+                </p>
+
+                <div class="overflow-x-auto rounded-xl border border-parchment-300">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="bg-parchment-100 text-slate-800 border-b border-parchment-300 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-bold">Positive</th>
+                                <th class="py-3.5 px-4 font-bold">Comparative</th>
+                                <th class="py-3.5 px-4 font-bold">Superlative</th>
+                                <th class="py-3.5 px-4 font-bold">English Derivatives</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reference-tbody" class="divide-y divide-parchment-200 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Accepted Format Cheatsheet -->
+                <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-spell-check text-roman-red"></i>
+                        Accepted Answer Variations in Chart Drill
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block mb-1">Comparative Formats Accepted:</span>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Abbreviated neuter: <code class="text-roman-red">melior, -ius</code> or <code class="text-roman-red">melior -ius</code></li>
+                                <li>Full neuter ending: <code class="text-roman-red">melior, melius</code> or <code class="text-roman-red">melior melius</code></li>
+                                <li>Ending without hyphen: <code class="text-roman-red">melior ius</code></li>
+                                <li>For <em>multus</em>: <code class="text-roman-red">plus, pluris</code>, <code class="text-roman-red">plus, -ris</code>, or <code class="text-roman-red">plures, plura</code></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block mb-1">Superlative Formats Accepted:</span>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Standard dictionary: <code class="text-roman-red">optimus, -a, -um</code></li>
+                                <li>No commas: <code class="text-roman-red">optimus -a -um</code></li>
+                                <li>No hyphens: <code class="text-roman-red">optimus, a, um</code> or <code class="text-roman-red">optimus a um</code></li>
+                                <li>Full written forms: <code class="text-roman-red">optimus, optima, optimum</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-parchment-200 bg-parchment-100/60 py-4 text-center text-xs text-slate-500">
+        <p>Ad Maiōrem Latīnitātis Glōriam &bull; Built for Latin Students</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * Core Dataset for the 5 Irregular Latin Adjectives
+         * Includes canonical forms, macrons for display, meanings, derivatives,
+         * and normalized valid patterns for flexible user input grading.
+         */
+        const ADJECTIVES_DATA = [
+            {
+                id: 'bonus',
+                positiveDisplay: 'bonus, -a, -um',
+                meaning: 'good',
+                compDisplay: 'melior, -ius',
+                compMeaning: 'better',
+                supDisplay: 'optimus, -a, -um',
+                supMeaning: 'best, very good',
+                derivatives: 'ameliorate, optimist, optimal',
+                // Valid normalized strings (lowercase, punctuation/hyphens collapsed to single spaces)
+                validComparatives: [
+                    'melior ius',
+                    'melior melius'
+                ],
+                validSuperlatives: [
+                    'optimus a um',
+                    'optimus optima optimum'
+                ]
+            },
+            {
+                id: 'malus',
+                positiveDisplay: 'malus, -a, -um',
+                meaning: 'bad, evil',
+                compDisplay: 'peior, -ius',
+                compMeaning: 'worse',
+                supDisplay: 'pessimus, -a, -um',
+                supMeaning: 'worst, very bad',
+                derivatives: 'pejorative, impair, pessimist',
+                validComparatives: [
+                    'peior ius',
+                    'peior peius',
+                    'pejor ius',   // Accept consonantal 'j' spelling variant
+                    'pejor pejus'
+                ],
+                validSuperlatives: [
+                    'pessimus a um',
+                    'pessimus pessima pessimum'
+                ]
+            },
+            {
+                id: 'parvus',
+                positiveDisplay: 'parvus, -a, -um',
+                meaning: 'small, little',
+                compDisplay: 'minor, -us',
+                compMeaning: 'smaller, less',
+                supDisplay: 'minimus, -a, -um',
+                supMeaning: 'smallest, least',
+                derivatives: 'minor, minority, minimum, minimize',
+                validComparatives: [
+                    'minor us',
+                    'minor minus',
+                    'minor ius' // Occasional student slip, though minor, minus is standard
+                ],
+                validSuperlatives: [
+                    'minimus a um',
+                    'minimus minima minimum'
+                ]
+            },
+            {
+                id: 'magnus',
+                positiveDisplay: 'magnus, -a, -um',
+                meaning: 'great, large',
+                compDisplay: 'maior, -ius',
+                compMeaning: 'greater, larger',
+                supDisplay: 'maximus, -a, -um',
+                supMeaning: 'greatest, largest',
+                derivatives: 'major, majority, maximum, maximize',
+                validComparatives: [
+                    'maior ius',
+                    'maior maius',
+                    'major ius',   // Accept consonantal 'j' spelling variant
+                    'major majus'
+                ],
+                validSuperlatives: [
+                    'maximus a um',
+                    'maximus maxima maximum'
+                ]
+            },
+            {
+                id: 'multus',
+                positiveDisplay: 'multus, -a, -um',
+                meaning: 'much, many',
+                compDisplay: 'plūs, plūris (pl. plūrēs, plūra)',
+                compMeaning: 'more',
+                supDisplay: 'plūrimus, -a, -um',
+                supMeaning: 'most, very many',
+                derivatives: 'plus, plural, surplus, pluriform',
+                validComparatives: [
+                    'plus pluris',
+                    'plus ris',
+                    'plus uris',
+                    'plures plura',
+                    'plures a',
+                    'plures ia',
+                    'plus pluris plures plura'
+                ],
+                validSuperlatives: [
+                    'plurimus a um',
+                    'plurimus plurima plurimum'
+                ]
+            }
+        ];
+
+        // Current state
+        let currentRows = [...ADJECTIVES_DATA];
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+
+        /**
+         * Normalizes student input so variations like:
+         * "melior, -ius", "melior, melius", "melior melius", "melior ius"
+         * and "optimus, -a, -um", "optimus -a -um", "optimus a um"
+         * all normalize cleanly for comparison.
+         */
+        function normalizeLatinInput(raw) {
+            if (!raw) return '';
+            return raw
+                .toLowerCase()
+                // Strip macrons if student typed them
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                // Replace commas, hyphens, slashes, and parentheses with spaces
+                .replace(/[,.\-\/()]/g, ' ')
+                // Collapse multiple spaces into a single space
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        /**
+         * Renders the interactive practice chart table
+         */
+        function renderChart() {
+            const tbody = document.getElementById('chart-tbody');
+            tbody.innerHTML = '';
+
+            currentRows.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-parchment-50/70 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-4 px-4 align-top">
+                        <div class="font-bold text-slate-900 text-base">${item.positiveDisplay}</div>
+                        <div class="text-xs text-slate-500 italic mt-0.5">"${item.meaning}"</div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="comp-${item.id}" 
+                                data-id="${item.id}"
+                                data-type="comp"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                placeholder="Comparative form..."
+                                onkeydown="handleInputKeydown(event)"
+                                oninput="resetInputVisual(this)"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-roman-red/30 focus:border-roman-red transition pr-9"
+                            >
+                            <span id="icon-comp-${item.id}" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></span>
+                        </div>
+                        <div id="feedback-comp-${item.id}" class="hidden mt-1.5 text-xs font-medium"></div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="sup-${item.id}" 
+                                data-id="${item.id}"
+                                data-type="sup"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                placeholder="Superlative form..."
+                                onkeydown="handleInputKeydown(event)"
+                                oninput="resetInputVisual(this)"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-roman-red/30 focus:border-roman-red transition pr-9"
+                            >
+                            <span id="icon-sup-${item.id}" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></span>
+                        </div>
+                        <div id="feedback-sup-${item.id}" class="hidden mt-1.5 text-xs font-medium"></div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /**
+         * Resets styling when user edits a field after checking
+         */
+        function resetInputVisual(inputEl) {
+            const id = inputEl.dataset.id;
+            const type = inputEl.dataset.type;
+            inputEl.classList.remove(
+                'border-emerald-500', 'bg-emerald-50/50', 'text-emerald-950',
+                'border-rose-500', 'bg-rose-50/50', 'text-rose-950'
+            );
+            inputEl.classList.add('border-slate-300', 'bg-white');
+            
+            const iconEl = document.getElementById(`icon-${type}-${id}`);
+            if (iconEl) iconEl.innerHTML = '';
+
+            const fbEl = document.getElementById(`feedback-${type}-${id}`);
+            if (fbEl) {
+                fbEl.classList.add('hidden');
+                fbEl.innerHTML = '';
+            }
+        }
+
+        /**
+         * Allows pressing Enter inside any input box to check answers
+         */
+        function handleInputKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                checkAllAnswers();
+            }
+        }
+
+        /**
+         * Validates all 10 input cells against accepted variations
+         */
+        function checkAllAnswers() {
+            let correctCount = 0;
+            const totalCount = currentRows.length * 2;
+            let anyFilled = false;
+
+            currentRows.forEach(item => {
+                // 1. Check Comparative
+                const compInput = document.getElementById(`comp-${item.id}`);
+                const compNorm = normalizeLatinInput(compInput.value);
+                if (compNorm.length > 0) anyFilled = true;
+
+                const isCompCorrect = item.validComparatives.includes(compNorm);
+                applyFieldGrade(compInput, item.id, 'comp', isCompCorrect, item.compDisplay);
+                if (isCompCorrect) correctCount++;
+
+                // 2. Check Superlative
+                const supInput = document.getElementById(`sup-${item.id}`);
+                const supNorm = normalizeLatinInput(supInput.value);
+                if (supNorm.length > 0) anyFilled = true;
+
+                const isSupCorrect = item.validSuperlatives.includes(supNorm);
+                applyFieldGrade(supInput, item.id, 'sup', isSupCorrect, item.supDisplay);
+                if (isSupCorrect) correctCount++;
+            });
+
+            // Update Score Badge
+            const badge = document.getElementById('score-badge');
+            badge.classList.remove('hidden');
+            badge.textContent = `${correctCount} / ${totalCount} Correct`;
+            
+            if (correctCount === totalCount) {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                showToast('Optime! You mastered all irregular comparative and superlative forms!', 'success');
+            } else if (!anyFilled) {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                showToast('Type your answers into the chart boxes before checking.', 'warning');
+            } else {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                showToast(`You got ${correctCount} out of ${totalCount} correct. Review the highlighted boxes below.`, 'info');
+            }
+        }
+
+        /**
+         * Applies visual feedback (green check or red hint) to an individual cell
+         */
+        function applyFieldGrade(inputEl, id, type, isCorrect, canonicalAnswer) {
+            const iconEl = document.getElementById(`icon-${type}-${id}`);
+            const fbEl = document.getElementById(`feedback-${type}-${id}`);
+
+            inputEl.classList.remove('border-slate-300', 'bg-white', 'border-emerald-500', 'bg-emerald-50/50', 'border-rose-500', 'bg-rose-50/50');
+
+            if (isCorrect) {
+                inputEl.classList.add('border-emerald-500', 'bg-emerald-50/50', 'text-emerald-950');
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                fbEl.classList.add('hidden');
+            } else {
+                inputEl.classList.add('border-rose-500', 'bg-rose-50/50', 'text-rose-950');
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-600"></i>';
+                fbEl.classList.remove('hidden');
+                fbEl.className = 'mt-1.5 text-xs font-medium text-rose-700';
+                fbEl.innerHTML = `Expected: <span class="font-bold">${canonicalAnswer}</span>`;
+            }
+        }
+
+        /**
+         * Populates all inputs with the canonical dictionary answers
+         */
+        function revealAnswers() {
+            currentRows.forEach(item => {
+                const compInput = document.getElementById(`comp-${item.id}`);
+                const supInput = document.getElementById(`sup-${item.id}`);
+
+                compInput.value = item.id === 'multus' ? 'plus, pluris' : item.compDisplay;
+                supInput.value = item.supDisplay;
+
+                applyFieldGrade(compInput, item.id, 'comp', true, item.compDisplay);
+                applyFieldGrade(supInput, item.id, 'sup', true, item.supDisplay);
+            });
+
+            const badge = document.getElementById('score-badge');
+            badge.classList.add('hidden');
+            showToast('All answers revealed for study. Click "Reset" or "Shuffle Order" to practice again.', 'info');
+        }
+
+        /**
+         * Clears all inputs and resets visual states
+         */
+        function clearChart() {
+            hideToast();
+            document.getElementById('score-badge').classList.add('hidden');
+            renderChart();
+        }
+
+        /**
+         * Shuffles the order of the 5 adjectives in the chart
+         */
+        function shuffleRows() {
+            for (let i = currentRows.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentRows[i], currentRows[j]] = [currentRows[j], currentRows[i]];
+            }
+            clearChart();
+            showToast('Chart rows shuffled for fresh practice!', 'info');
+        }
+
+        /**
+         * Toggles visibility of the Nota Bene grammar tip box
+         */
+        function toggleNotaBene() {
+            const box = document.getElementById('nota-bene-box');
+            const btn = document.getElementById('toggle-nb-btn');
+            const isHidden = box.classList.contains('hidden');
+            
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-600"></i><span>Hide Grammar Tip</span>';
+            } else {
+                box.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-600"></i><span>Show Grammar Tip</span>';
+            }
+        }
+
+        /**
+         * Tab Switching Logic
+         */
+        function switchTab(tabName) {
+            hideToast();
+            const views = ['chart', 'flashcards', 'reference'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (v === tabName) {
+                    viewEl.classList.remove('hidden');
+                    tabEl.className = 'tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-roman-red shadow-sm';
+                } else {
+                    viewEl.classList.add('hidden');
+                    tabEl.className = 'tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-parchment-100 hover:text-white';
+                }
+            });
+        }
+
+        /**
+         * Flashcard Mode Functions
+         */
+        function updateFlashcard() {
+            const item = ADJECTIVES_DATA[currentCardIndex];
+            document.getElementById('fc-counter').textContent = `Card ${currentCardIndex + 1} of ${ADJECTIVES_DATA.length}`;
+            document.getElementById('fc-word').textContent = item.positiveDisplay;
+            document.getElementById('fc-meaning').textContent = `"${item.meaning}"`;
+            document.getElementById('fc-comp').textContent = item.compDisplay;
+            document.getElementById('fc-comp-meaning').textContent = `"${item.compMeaning}"`;
+            document.getElementById('fc-sup').textContent = item.supDisplay;
+            document.getElementById('fc-sup-meaning').textContent = `"${item.supMeaning}"`;
+
+            // Reset to front side
+            isCardFlipped = false;
+            document.getElementById('fc-front').classList.remove('hidden');
+            document.getElementById('fc-back').classList.add('hidden');
+        }
+
+        function flipFlashcard() {
+            isCardFlipped = !isCardFlipped;
+            const front = document.getElementById('fc-front');
+            const back = document.getElementById('fc-back');
+            if (isCardFlipped) {
+                front.classList.add('hidden');
+                back.classList.remove('hidden');
+            } else {
+                front.classList.remove('hidden');
+                back.classList.add('hidden');
+            }
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % ADJECTIVES_DATA.length;
+            updateFlashcard();
+        }
+
+        function prevCard() {
+            currentCardIndex = (currentCardIndex - 1 + ADJECTIVES_DATA.length) % ADJECTIVES_DATA.length;
+            updateFlashcard();
+        }
+
+        /**
+         * Populates the Reference Table
+         */
+        function renderReferenceTable() {
+            const tbody = document.getElementById('reference-tbody');
+            tbody.innerHTML = ADJECTIVES_DATA.map(item => `
+                <tr class="hover:bg-parchment-50">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${item.positiveDisplay}</div>
+                        <div class="text-xs text-slate-500 italic">${item.meaning}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-roman-red">${item.compDisplay}</div>
+                        <div class="text-xs text-slate-500 italic">${item.compMeaning}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-emerald-800">${item.supDisplay}</div>
+                        <div class="text-xs text-slate-500 italic">${item.supMeaning}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-600 text-xs">
+                        ${item.derivatives}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Custom Banner Notification Helpers
+         */
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900', 'bg-sky-50', 'border-sky-300', 'text-sky-900');
+
+            if (type === 'success') {
+                banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.className = 'fa-solid fa-circle-check text-emerald-600 text-lg';
+            } else if (type === 'warning') {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+                icon.className = 'fa-solid fa-triangle-exclamation text-amber-600 text-lg';
+            } else {
+                banner.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-900');
+                icon.className = 'fa-solid fa-circle-info text-sky-600 text-lg';
+            }
+
+            msg.textContent = message;
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderChart();
+            updateFlashcard();
+            renderReferenceTable();
+        });
+    </script>
+</body>
+</html>
