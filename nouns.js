@@ -26,7 +26,7 @@ window.LATIN_NOUNS = [
     ["leō",      "lion",              3, "leōn"],
     ["taberna",  "shop",              1],
     ["ānulus",   "ring",              2],
-    ["iūdex",    "judge",             3, "iūd"],
+    ["iūdex",    "judge",             3, "iūdic"],
     ["pecūnia",  "money",             1],
     ["poēta",    "poet",              1],
     ["agricola", "farmer",            1],
