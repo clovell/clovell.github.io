@@ -36,32 +36,24 @@
 </head>
 <body class="bg-parchment-100 text-stone-800 min-h-screen flex flex-col justify-between selection:bg-terracotta-600 selection:text-white">
 
-    <!-- Top Navigation / Header -->
-    <header class="bg-stone-900 text-parchment-50 shadow-md border-b-4 border-terracotta-600">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-terracotta-600 flex items-center justify-center font-serif font-bold text-xl text-white shadow-inner">
+    <!-- Minimal Header -->
+    <header class="bg-stone-900 text-parchment-50 shadow-sm border-b-2 border-terracotta-600">
+        <div class="max-w-3xl mx-auto px-4 py-2 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="px-2 py-1 rounded bg-terracotta-600 font-serif font-bold text-xs text-white tracking-wider">
                     SPQR
                 </div>
-                <div>
-                    <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50">Declension Trainer</h1>
-                    <p class="text-xs text-stone-400">Cambridge Latin Course • Stage 5</p>
-                </div>
+                <h1 class="font-serif text-sm sm:text-base font-bold tracking-wide text-amber-50">
+                    Declension Trainer <span class="hidden sm:inline text-xs font-sans font-normal text-stone-400">• CLC Stage 5</span>
+                </h1>
             </div>
 
-            <!-- Score & Streak Tracker -->
-            <div class="flex items-center gap-4 bg-stone-800 px-4 py-2 rounded-xl border border-stone-700">
-                <div class="text-center">
-                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Completed</span>
-                    <span id="score-display" class="font-bold text-amber-400 text-base">0</span>
-                </div>
-                <div class="h-6 w-px bg-stone-700"></div>
-                <div class="text-center">
-                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Streak</span>
-                    <span id="streak-display" class="font-bold text-emerald-400 text-base">0 🔥</span>
-                </div>
-                <div class="h-6 w-px bg-stone-700"></div>
-                <button onclick="openReferenceModal()" class="text-xs bg-stone-700 hover:bg-stone-600 text-parchment-100 px-3 py-1.5 rounded-lg transition font-medium">
+            <!-- Compact Score, Streak & Help -->
+            <div class="flex items-center gap-3 text-xs">
+                <span class="text-stone-300">Done: <strong id="score-display" class="text-amber-400">0</strong></span>
+                <span class="text-stone-600">|</span>
+                <span class="text-stone-300">Streak: <strong id="streak-display" class="text-emerald-400">0 🔥</strong></span>
+                <button onclick="openReferenceModal()" class="ml-1 bg-stone-700 hover:bg-stone-600 text-parchment-100 px-2.5 py-1 rounded-lg transition font-medium">
                     Grammar Help
                 </button>
             </div>
@@ -69,73 +61,59 @@
     </header>
 
     <!-- Main Practice Area -->
-    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-10">
-        
-        <!-- Progress Bar -->
-        <div class="mb-6">
-            <div class="flex justify-between text-xs font-medium text-stone-500 mb-1.5">
-                <span id="progress-label">Question 1 • Next milestone: 5</span>
-                <span id="macron-hint-toggle" class="text-stone-500">Macrons (ā, ē, ī, ō, ū) are optional when typing</span>
-            </div>
-            <div class="w-full bg-parchment-200 rounded-full h-2.5 overflow-hidden">
-                <div id="progress-bar" class="bg-terracotta-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-        </div>
+    <main class="flex-grow max-w-3xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-5">
 
         <!-- Main Card -->
-        <div id="card-container" class="bg-white rounded-2xl shadow-xl border border-parchment-200 overflow-hidden transition-all">
+        <div id="card-container" class="bg-white rounded-2xl shadow-lg border border-parchment-200 overflow-hidden transition-all">
             
-            <!-- Prompt Banner -->
-            <div class="bg-parchment-50 border-b border-parchment-200 p-6 sm:p-8 text-center relative">
-                <span id="mastery-badge" class="hidden absolute top-4 right-4 bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-200">
-                    ✓ Mastered
-                </span>
-                <p class="text-xs font-semibold uppercase tracking-widest text-terracotta-600 mb-2">Vocabulary Word</p>
-                <h2 id="target-word" class="font-serif text-4xl sm:text-5xl font-bold text-stone-900 mb-2">puella</h2>
-                <p id="target-meaning" class="text-stone-600 italic text-base sm:text-lg">"girl"</p>
+            <!-- Compact Prompt Banner -->
+            <div class="bg-parchment-50 border-b border-parchment-200 px-4 py-3 sm:py-4 text-center">
+                <div class="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+                    <h2 id="target-word" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">puella</h2>
+                    <p id="target-meaning" class="text-stone-600 italic text-sm sm:text-base">"girl"</p>
+                </div>
             </div>
 
             <!-- STEP 1: Identify Declension -->
-            <div id="step-1-section" class="p-6 sm:p-8">
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="w-6 h-6 rounded-full bg-terracotta-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                    <h3 class="font-semibold text-stone-800 text-lg">Which declension does it belong to?</h3>
+            <div id="step-1-section" class="p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-5 h-5 rounded-full bg-terracotta-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h3 class="font-semibold text-stone-800 text-base">Which declension does it belong to?</h3>
                 </div>
-                <p class="text-sm text-stone-600 mb-5">Select the declension group for <strong id="step-1-word" class="text-stone-900">puella</strong>.</p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" id="declension-buttons">
-                    <button type="button" onclick="selectDeclension(1)" id="btn-dec-1" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
-                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">1st Declension</span>
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="declension-buttons">
+                    <button type="button" onclick="selectDeclension(1)" id="btn-dec-1" class="dec-btn py-2.5 px-3 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-sm sm:text-base text-stone-800 group-hover:text-terracotta-700">1st Declension</span>
                     </button>
 
-                    <button type="button" onclick="selectDeclension(2)" id="btn-dec-2" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
-                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">2nd Declension</span>
+                    <button type="button" onclick="selectDeclension(2)" id="btn-dec-2" class="dec-btn py-2.5 px-3 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-sm sm:text-base text-stone-800 group-hover:text-terracotta-700">2nd Declension</span>
                     </button>
 
-                    <button type="button" onclick="selectDeclension(3)" id="btn-dec-3" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
-                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">3rd Declension</span>
+                    <button type="button" onclick="selectDeclension(3)" id="btn-dec-3" class="dec-btn py-2.5 px-3 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-sm sm:text-base text-stone-800 group-hover:text-terracotta-700">3rd Declension</span>
                     </button>
                 </div>
 
                 <!-- Step 1 Feedback Box -->
-                <div id="step-1-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+                <div id="step-1-feedback" class="hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium"></div>
             </div>
 
             <!-- STEP 2: Fill Out the Chart (Locked until Step 1 is solved) -->
-            <div id="step-2-section" class="p-6 sm:p-8 bg-stone-50 border-t border-parchment-200 opacity-40 pointer-events-none transition-opacity duration-300">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div id="step-2-section" class="p-4 sm:p-5 bg-stone-50 border-t border-parchment-200 opacity-40 pointer-events-none transition-opacity duration-300">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2">
-                        <span id="step-2-badge" class="w-6 h-6 rounded-full bg-stone-400 text-white text-xs font-bold flex items-center justify-center">2</span>
-                        <h3 class="font-semibold text-stone-800 text-lg">Complete the Stage 5 Chart</h3>
+                        <span id="step-2-badge" class="w-5 h-5 rounded-full bg-stone-400 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <h3 class="font-semibold text-stone-800 text-base">Complete the Stage 5 Chart</h3>
                     </div>
                     <!-- Macron Quick-Insert Toolbar -->
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs text-stone-500 mr-1">Insert macron:</span>
-                        <button type="button" onclick="insertMacron('ā')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ā</button>
-                        <button type="button" onclick="insertMacron('ē')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ē</button>
-                        <button type="button" onclick="insertMacron('ī')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ī</button>
-                        <button type="button" onclick="insertMacron('ō')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ō</button>
-                        <button type="button" onclick="insertMacron('ū')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ū</button>
+                    <div class="flex items-center gap-1">
+                        <span class="text-xs text-stone-500 mr-1 hidden sm:inline">Macrons (optional):</span>
+                        <button type="button" onclick="insertMacron('ā')" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-xs font-serif font-semibold shadow-sm">ā</button>
+                        <button type="button" onclick="insertMacron('ē')" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-xs font-serif font-semibold shadow-sm">ē</button>
+                        <button type="button" onclick="insertMacron('ī')" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-xs font-serif font-semibold shadow-sm">ī</button>
+                        <button type="button" onclick="insertMacron('ō')" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-xs font-serif font-semibold shadow-sm">ō</button>
+                        <button type="button" onclick="insertMacron('ū')" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-xs font-serif font-semibold shadow-sm">ū</button>
                     </div>
                 </div>
 
@@ -144,33 +122,33 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-stone-800 text-parchment-50 text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 w-1/3">Case</th>
-                                <th class="py-3 px-4 w-1/3">Singular</th>
-                                <th class="py-3 px-4 w-1/3">Plural</th>
+                                <th class="py-2 px-3 w-1/3">Case</th>
+                                <th class="py-2 px-3 w-1/3">Singular</th>
+                                <th class="py-2 px-3 w-1/3">Plural</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-200 text-sm">
                             <!-- Nominative Row -->
                             <tr>
-                                <td class="py-4 px-4 font-semibold text-stone-700 bg-parchment-50">
+                                <td class="py-2.5 px-3 font-semibold text-stone-700 bg-parchment-50">
                                     Nominative
-                                    <span class="block text-xs font-normal text-stone-500">Subject</span>
+                                    <span class="block text-[11px] font-normal text-stone-500">Subject</span>
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="py-2 px-3">
                                     <div class="relative">
                                         <input type="text" id="input-nom-sg" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                             placeholder="Nom. Sg."
-                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
-                                        <span id="icon-nom-sg" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                            class="chart-input w-full px-2.5 py-1.5 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-nom-sg" class="absolute right-2.5 top-2 text-sm font-bold"></span>
                                     </div>
                                     <p id="hint-nom-sg" class="hidden text-xs mt-1 font-medium"></p>
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="py-2 px-3">
                                     <div class="relative">
                                         <input type="text" id="input-nom-pl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                             placeholder="Nom. Pl."
-                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
-                                        <span id="icon-nom-pl" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                            class="chart-input w-full px-2.5 py-1.5 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-nom-pl" class="absolute right-2.5 top-2 text-sm font-bold"></span>
                                     </div>
                                     <p id="hint-nom-pl" class="hidden text-xs mt-1 font-medium"></p>
                                 </td>
@@ -178,21 +156,21 @@
 
                             <!-- Accusative Row -->
                             <tr>
-                                <td class="py-4 px-4 font-semibold text-stone-700 bg-parchment-50">
+                                <td class="py-2.5 px-3 font-semibold text-stone-700 bg-parchment-50">
                                     Accusative
-                                    <span class="block text-xs font-normal text-stone-500">Direct Object</span>
+                                    <span class="block text-[11px] font-normal text-stone-500">Direct Object</span>
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="py-2 px-3">
                                     <div class="relative">
                                         <input type="text" id="input-acc-sg" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                             placeholder="Acc. Sg."
-                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
-                                        <span id="icon-acc-sg" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                            class="chart-input w-full px-2.5 py-1.5 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-acc-sg" class="absolute right-2.5 top-2 text-sm font-bold"></span>
                                     </div>
                                     <p id="hint-acc-sg" class="hidden text-xs mt-1 font-medium"></p>
                                 </td>
-                                <td class="py-3 px-4 bg-stone-100 text-stone-400 italic text-xs text-center select-none">
-                                    <div class="py-2 px-3 rounded-lg border border-dashed border-stone-300">
+                                <td class="py-2 px-3 bg-stone-100 text-stone-400 italic text-xs text-center select-none">
+                                    <div class="py-1.5 px-2.5 rounded-lg border border-dashed border-stone-300">
                                         Learned in Stage 8
                                     </div>
                                 </td>
@@ -202,24 +180,24 @@
                 </div>
 
                 <!-- Step 2 Feedback Box -->
-                <div id="step-2-feedback" class="hidden mt-4 p-4 rounded-xl text-sm font-medium"></div>
+                <div id="step-2-feedback" class="hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium"></div>
 
                 <!-- Action Buttons -->
-                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex gap-2">
-                        <button type="button" id="prev-btn" onclick="prevWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition disabled:opacity-40 disabled:pointer-events-none">
+                        <button type="button" id="prev-btn" onclick="prevWord()" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs sm:text-sm font-medium transition disabled:opacity-40 disabled:pointer-events-none">
                             ← Previous
                         </button>
-                        <button type="button" onclick="skipWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition">
+                        <button type="button" onclick="skipWord()" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs sm:text-sm font-medium transition">
                             Skip →
                         </button>
                     </div>
 
-                    <div class="flex gap-3 ml-auto">
-                        <button type="button" id="check-btn" onclick="checkChart()" class="px-6 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-sm shadow-md transition transform active:scale-95">
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" id="check-btn" onclick="checkChart()" class="px-5 py-2 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition transform active:scale-95">
                             Check Answers
                         </button>
-                        <button type="button" id="next-btn" onclick="nextWord()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition transform active:scale-95">
+                        <button type="button" id="next-btn" onclick="nextWord()" class="hidden px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition transform active:scale-95">
                             Next Noun →
                         </button>
                     </div>
@@ -228,9 +206,8 @@
         </div>
 
         <!-- Word Selector Pills -->
-        <div class="mt-8">
-            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3 text-center">Stage 5 Vocabulary Deck</p>
-            <div id="word-pills" class="flex flex-wrap justify-center gap-2">
+        <div class="mt-4">
+            <div id="word-pills" class="flex flex-wrap justify-center gap-1.5">
                 <!-- Populated by JS -->
             </div>
         </div>
@@ -317,7 +294,7 @@
     </div>
 
     <!-- Footer -->
-    <footer class="text-center py-4 text-xs text-stone-500">
+    <footer class="text-center py-2 text-[11px] text-stone-500">
         Stage 5 Latin Grammar Trainer • Nominative Singular, Nominative Plural & Accusative Singular
     </footer>
 
@@ -548,30 +525,14 @@
             // Update Previous button state
             document.getElementById('prev-btn').disabled = historyPos <= 0;
 
-            // Update Header & Milestone Progress Bar
-            const nextMilestone = (Math.floor(completedCount / 5) + 1) * 5;
-            const progressInMilestone = completedCount % 5;
-            document.getElementById('progress-label').textContent = `Question ${historyPos + 1} • Completed: ${completedCount} (Confetti at ${nextMilestone})`;
-            const pct = Math.round((progressInMilestone / 5) * 100);
-            document.getElementById('progress-bar').style.width = `${pct}%`;
-
             // Update Prompt
             document.getElementById('target-word').textContent = noun.prompt;
             document.getElementById('target-meaning').textContent = `"${noun.meaning}"`;
-            document.getElementById('step-1-word').textContent = noun.prompt;
-
-            // Mastery Badge
-            const badge = document.getElementById('mastery-badge');
-            if (masteredSet.has(noun.id)) {
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
 
             // Reset Step 1 Buttons
             document.querySelectorAll('.dec-btn').forEach(btn => {
                 btn.disabled = false;
-                btn.className = "dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group";
+                btn.className = "dec-btn py-2.5 px-3 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group";
             });
             const s1Feedback = document.getElementById('step-1-feedback');
             s1Feedback.classList.add('hidden');
@@ -589,7 +550,7 @@
                 const hint = document.getElementById(`hint-${field}`);
                 input.value = '';
                 input.disabled = false;
-                input.className = "chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900";
+                input.className = "chart-input w-full px-2.5 py-1.5 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900";
                 icon.textContent = '';
                 hint.classList.add('hidden');
                 hint.textContent = '';
@@ -623,13 +584,13 @@
 
             if (choice === noun.declension) {
                 declensionSolved = true;
-                btn.className = "dec-btn p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition text-center flex items-center justify-center";
+                btn.className = "dec-btn py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition text-center flex items-center justify-center";
 
                 // Disable other buttons
                 document.querySelectorAll('.dec-btn').forEach(b => b.disabled = true);
 
-                feedback.className = "mt-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
-                feedback.innerHTML = `✓ Correct! <strong>${noun.prompt}</strong> belongs to the ${ordinal(choice)} declension. Now complete the chart below.`;
+                feedback.className = "mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `✓ Correct! <strong>${noun.prompt}</strong> belongs to the ${ordinal(choice)} declension.`;
                 feedback.classList.remove('hidden');
 
                 // Unlock Step 2
@@ -643,10 +604,10 @@
             } else {
                 streak = 0;
                 updateScoreboard();
-                btn.className = "dec-btn p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 transition text-center flex items-center justify-center";
+                btn.className = "dec-btn py-2.5 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 transition text-center flex items-center justify-center";
                 btn.disabled = true;
 
-                feedback.className = "mt-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.className = "mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
                 feedback.textContent = `Not quite — try another declension for "${noun.prompt}".`;
                 feedback.classList.remove('hidden');
             }
@@ -673,9 +634,9 @@
 
                 if (!userVal) {
                     allCorrect = false;
-                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-amber-400 bg-amber-50 font-medium text-stone-900";
+                    input.className = "chart-input w-full px-2.5 py-1.5 rounded-lg border-2 border-amber-400 bg-amber-50 font-medium text-stone-900";
                     icon.textContent = "!";
-                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-amber-600";
+                    icon.className = "absolute right-2.5 top-2 text-sm font-bold text-amber-600";
                     hint.textContent = "Please enter a form.";
                     hint.className = "text-xs mt-1 font-medium text-amber-700";
                     hint.classList.remove('hidden');
@@ -683,9 +644,9 @@
                 }
 
                 if (normalizeLatin(userVal) === normalizeLatin(expected)) {
-                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-medium text-emerald-950";
+                    input.className = "chart-input w-full px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-medium text-emerald-950";
                     icon.textContent = "✓";
-                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-emerald-600";
+                    icon.className = "absolute right-2.5 top-2 text-sm font-bold text-emerald-600";
                     // Show macronized form if student omitted macrons
                     if (userVal.toLowerCase() !== expected.toLowerCase()) {
                         hint.textContent = `With macron: ${expected}`;
@@ -696,9 +657,9 @@
                     }
                 } else {
                     allCorrect = false;
-                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-rose-500 bg-rose-50 font-medium text-rose-950";
+                    input.className = "chart-input w-full px-2.5 py-1.5 rounded-lg border-2 border-rose-500 bg-rose-50 font-medium text-rose-950";
                     icon.textContent = "✗";
-                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-rose-600";
+                    icon.className = "absolute right-2.5 top-2 text-sm font-bold text-rose-600";
                     hint.textContent = `Expected: ${expected}`;
                     hint.className = "text-xs mt-1 font-medium text-rose-700";
                     hint.classList.remove('hidden');
@@ -722,14 +683,8 @@
                 updateScoreboard();
                 renderPills();
 
-                // Update milestone progress bar immediately on completion
-                const nextMilestone = (Math.floor(completedCount / 5) + 1) * 5;
                 const isMilestone = completedCount > 0 && completedCount % 5 === 0;
-                document.getElementById('progress-label').textContent = `Question ${historyPos + 1} • Completed: ${completedCount} (Confetti at ${nextMilestone})`;
-                document.getElementById('progress-bar').style.width = isMilestone ? '100%' : `${Math.round(((completedCount % 5) / 5) * 100)}%`;
-
-                document.getElementById('mastery-badge').classList.remove('hidden');
-                s2Feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200";
+                s2Feedback.className = "mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200";
                 s2Feedback.innerHTML = isMilestone
                     ? `🎉 <strong>Optime!</strong> That's <strong>${completedCount}</strong> completed nouns!`
                     : `🎉 <strong>Optime!</strong> You declined <em>${noun.prompt}</em> accurately.`;
@@ -746,7 +701,7 @@
             } else {
                 streak = 0;
                 updateScoreboard();
-                s2Feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-rose-50 text-rose-900 border border-rose-200";
+                s2Feedback.className = "mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-900 border border-rose-200";
                 s2Feedback.textContent = "Review the highlighted boxes above, fix your endings, and click Check Answers again.";
                 s2Feedback.classList.remove('hidden');
             }
