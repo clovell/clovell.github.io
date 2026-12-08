@@ -382,4 +382,318 @@
         });
 
         // Application State
-// ... existing code ... -->
+        let currentIndex = 0;
+        let declensionSolved = false;
+        let masteredSet = new Set();
+        let streak = 0;
+        let lastFocusedInput = null;
+
+        // Track last focused input for macron insertion
+        document.querySelectorAll('.chart-input').forEach(input => {
+            input.addEventListener('focus', () => {
+                lastFocusedInput = input;
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const nextBtn = document.getElementById('next-btn');
+                    if (!nextBtn.classList.contains('hidden')) {
+                        nextWord();
+                    } else {
+                        checkChart();
+                    }
+                }
+            });
+        });
+
+        // Strip macrons for lenient comparison
+        function normalizeLatin(str) {
+            return str
+                .trim()
+                .toLowerCase()
+                .replace(/ā/g, 'a')
+                .replace(/ē/g, 'e')
+                .replace(/ī/g, 'i')
+                .replace(/ō/g, 'o')
+                .replace(/ū/g, 'u');
+        }
+
+        // Insert macron into active input
+        function insertMacron(char) {
+            const target = lastFocusedInput || document.getElementById('input-nom-sg');
+            if (!target || target.disabled) return;
+            const start = target.selectionStart;
+            const end = target.selectionEnd;
+            const val = target.value;
+            target.value = val.substring(0, start) + char + val.substring(end);
+            target.focus();
+            target.setSelectionRange(start + 1, start + 1);
+        }
+
+        // Render current noun card
+        function loadWord(index) {
+            currentIndex = index;
+            declensionSolved = false;
+            const noun = NOUNS[currentIndex];
+
+            // Update Header & Progress
+            document.getElementById('progress-label').textContent = `Noun ${currentIndex + 1} of ${NOUNS.length}`;
+            const pct = Math.round(((currentIndex + 1) / NOUNS.length) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Update Prompt
+            document.getElementById('target-word').textContent = noun.prompt;
+            document.getElementById('target-meaning').textContent = `"${noun.meaning}"`;
+            document.getElementById('step-1-word').textContent = noun.prompt;
+
+            // Mastery Badge
+            const badge = document.getElementById('mastery-badge');
+            if (masteredSet.has(noun.id)) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Reset Step 1 Buttons
+            document.querySelectorAll('.dec-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.className = "dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group";
+            });
+            const s1Feedback = document.getElementById('step-1-feedback');
+            s1Feedback.classList.add('hidden');
+            s1Feedback.textContent = '';
+
+            // Lock Step 2
+            const step2 = document.getElementById('step-2-section');
+            step2.classList.add('opacity-40', 'pointer-events-none');
+            document.getElementById('step-2-badge').classList.replace('bg-terracotta-600', 'bg-stone-400');
+
+            // Reset Inputs
+            ['nom-sg', 'nom-pl', 'acc-sg'].forEach(field => {
+                const input = document.getElementById(`input-${field}`);
+                const icon = document.getElementById(`icon-${field}`);
+                const hint = document.getElementById(`hint-${field}`);
+                input.value = '';
+                input.disabled = false;
+                input.className = "chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900";
+                icon.textContent = '';
+                hint.classList.add('hidden');
+                hint.textContent = '';
+            });
+
+            // Reset Step 2 Feedback & Buttons
+            const s2Feedback = document.getElementById('step-2-feedback');
+            s2Feedback.classList.add('hidden');
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            renderPills();
+        }
+
+        // Step 1: Select Declension
+        function selectDeclension(choice) {
+            if (declensionSolved) return;
+            const noun = NOUNS[currentIndex];
+            const btn = document.getElementById(`btn-dec-${choice}`);
+            const feedback = document.getElementById('step-1-feedback');
+
+            if (choice === noun.declension) {
+                declensionSolved = true;
+                btn.className = "dec-btn p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition text-center flex items-center justify-center";
+
+                // Disable other buttons
+                document.querySelectorAll('.dec-btn').forEach(b => b.disabled = true);
+
+                feedback.className = "mt-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `✓ Correct! <strong>${noun.prompt}</strong> belongs to the ${ordinal(choice)} declension. Now complete the chart below.`;
+                feedback.classList.remove('hidden');
+
+                // Unlock Step 2
+                const step2 = document.getElementById('step-2-section');
+                step2.classList.remove('opacity-40', 'pointer-events-none');
+                document.getElementById('step-2-badge').classList.replace('bg-stone-400', 'bg-terracotta-600');
+
+                setTimeout(() => {
+                    document.getElementById('input-nom-sg').focus();
+                }, 100);
+            } else {
+                streak = 0;
+                updateScoreboard();
+                btn.className = "dec-btn p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 transition text-center flex items-center justify-center";
+                btn.disabled = true;
+
+                feedback.className = "mt-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.textContent = `Not quite — try another declension for "${noun.prompt}".`;
+                feedback.classList.remove('hidden');
+            }
+        }
+
+        // Step 2: Check Chart Answers
+        function checkChart() {
+            if (!declensionSolved) return;
+            const noun = NOUNS[currentIndex];
+            const fields = [
+                { key: 'nom-sg', expected: noun.nomSg },
+                { key: 'nom-pl', expected: noun.nomPl },
+                { key: 'acc-sg', expected: noun.accSg }
+            ];
+
+            let allCorrect = true;
+
+            fields.forEach(({ key, expected }) => {
+                const input = document.getElementById(`input-${key}`);
+                const icon = document.getElementById(`icon-${key}`);
+                const hint = document.getElementById(`hint-${key}`);
+                const userVal = input.value.trim();
+
+                if (!userVal) {
+                    allCorrect = false;
+                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-amber-400 bg-amber-50 font-medium text-stone-900";
+                    icon.textContent = "!";
+                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-amber-600";
+                    hint.textContent = "Please enter a form.";
+                    hint.className = "text-xs mt-1 font-medium text-amber-700";
+                    hint.classList.remove('hidden');
+                    return;
+                }
+
+                if (normalizeLatin(userVal) === normalizeLatin(expected)) {
+                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-medium text-emerald-950";
+                    icon.textContent = "✓";
+                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-emerald-600";
+                    // Show macronized form if student omitted macrons
+                    if (userVal.toLowerCase() !== expected.toLowerCase()) {
+                        hint.textContent = `With macron: ${expected}`;
+                        hint.className = "text-xs mt-1 font-medium text-emerald-700";
+                        hint.classList.remove('hidden');
+                    } else {
+                        hint.classList.add('hidden');
+                    }
+                } else {
+                    allCorrect = false;
+                    input.className = "chart-input w-full px-3 py-2 rounded-lg border-2 border-rose-500 bg-rose-50 font-medium text-rose-950";
+                    icon.textContent = "✗";
+                    icon.className = "absolute right-2.5 top-2.5 text-sm font-bold text-rose-600";
+                    hint.textContent = `Expected: ${expected}`;
+                    hint.className = "text-xs mt-1 font-medium text-rose-700";
+                    hint.classList.remove('hidden');
+                }
+            });
+
+            const s2Feedback = document.getElementById('step-2-feedback');
+
+            if (allCorrect) {
+                // Lock inputs
+                ['nom-sg', 'nom-pl', 'acc-sg'].forEach(f => {
+                    document.getElementById(`input-${f}`).disabled = true;
+                });
+
+                const wasAlreadyMastered = masteredSet.has(noun.id);
+                masteredSet.add(noun.id);
+                if (!wasAlreadyMastered) {
+                    streak++;
+                }
+                updateScoreboard();
+                renderPills();
+
+                document.getElementById('mastery-badge').classList.remove('hidden');
+                s2Feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200";
+                s2Feedback.innerHTML = `🎉 <strong>Optime!</strong> You declined <em>${noun.prompt}</em> accurately.`;
+                s2Feedback.classList.remove('hidden');
+
+                document.getElementById('check-btn').classList.add('hidden');
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('next-btn').focus();
+
+                if (masteredSet.size === NOUNS.length && !wasAlreadyMastered) {
+                    setTimeout(() => {
+                        document.getElementById('victory-count').textContent = NOUNS.length;
+                        document.getElementById('victory-modal').classList.remove('hidden');
+                    }, 500);
+                }
+            } else {
+                streak = 0;
+                updateScoreboard();
+                s2Feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-rose-50 text-rose-900 border border-rose-200";
+                s2Feedback.textContent = "Review the highlighted boxes above, fix your endings, and click Check Answers again.";
+                s2Feedback.classList.remove('hidden');
+            }
+        }
+
+        function nextWord() {
+            const nextIdx = (currentIndex + 1) % NOUNS.length;
+            loadWord(nextIdx);
+        }
+
+        function prevWord() {
+            const prevIdx = (currentIndex - 1 + NOUNS.length) % NOUNS.length;
+            loadWord(prevIdx);
+        }
+
+        function skipWord() {
+            nextWord();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score-display').textContent = `${masteredSet.size} / ${NOUNS.length}`;
+            document.getElementById('streak-display').textContent = `${streak} 🔥`;
+        }
+
+        function renderPills() {
+            const container = document.getElementById('word-pills');
+            container.innerHTML = '';
+            NOUNS.forEach((noun, idx) => {
+                const isMastered = masteredSet.has(noun.id);
+                const isCurrent = idx === currentIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => loadWord(idx);
+
+                let classes = "px-3 py-1.5 rounded-full text-xs font-semibold transition border ";
+                if (isCurrent) {
+                    classes += "bg-stone-900 text-white border-stone-900 shadow-sm";
+                } else if (isMastered) {
+                    classes += "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200";
+                } else {
+                    classes += "bg-white text-stone-700 border-stone-300 hover:bg-parchment-50";
+                }
+
+                btn.className = classes;
+                btn.textContent = isMastered ? `✓ ${noun.prompt}` : noun.prompt;
+                container.appendChild(btn);
+            });
+        }
+
+        function ordinal(n) {
+            if (n === 1) return "1st";
+            if (n === 2) return "2nd";
+            if (n === 3) return "3rd";
+            return n + "th";
+        }
+
+        function openReferenceModal() {
+            document.getElementById('reference-modal').classList.remove('hidden');
+        }
+
+        function closeReferenceModal() {
+            document.getElementById('reference-modal').classList.add('hidden');
+        }
+
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+        }
+
+        function resetPractice() {
+            masteredSet.clear();
+            streak = 0;
+            updateScoreboard();
+            closeVictoryModal();
+            loadWord(0);
+        }
+
+        // Initialize app
+        updateScoreboard();
+        loadWord(0);
+    </script>
+</body>
+</html>
