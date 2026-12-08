@@ -52,8 +52,8 @@
             <!-- Score & Streak Tracker -->
             <div class="flex items-center gap-4 bg-stone-800 px-4 py-2 rounded-xl border border-stone-700">
                 <div class="text-center">
-                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Mastered</span>
-                    <span id="score-display" class="font-bold text-amber-400 text-base">0 / 9</span>
+                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Completed</span>
+                    <span id="score-display" class="font-bold text-amber-400 text-base">0</span>
                 </div>
                 <div class="h-6 w-px bg-stone-700"></div>
                 <div class="text-center">
@@ -74,11 +74,11 @@
         <!-- Progress Bar -->
         <div class="mb-6">
             <div class="flex justify-between text-xs font-medium text-stone-500 mb-1.5">
-                <span id="progress-label">Noun 1 of 9</span>
+                <span id="progress-label">Question 1 • Next milestone: 5</span>
                 <span id="macron-hint-toggle" class="text-stone-500">Macrons (ā, ē, ī, ō, ū) are optional when typing</span>
             </div>
             <div class="w-full bg-parchment-200 rounded-full h-2.5 overflow-hidden">
-                <div id="progress-bar" class="bg-terracotta-600 h-2.5 rounded-full transition-all duration-500" style="width: 11%"></div>
+                <div id="progress-bar" class="bg-terracotta-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
         </div>
 
@@ -207,7 +207,7 @@
                 <!-- Action Buttons -->
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex gap-2">
-                        <button type="button" onclick="prevWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition">
+                        <button type="button" id="prev-btn" onclick="prevWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition disabled:opacity-40 disabled:pointer-events-none">
                             ← Previous
                         </button>
                         <button type="button" onclick="skipWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition">
@@ -235,6 +235,9 @@
             </div>
         </div>
     </main>
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
     <!-- Grammar Reference Modal -->
     <div id="reference-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -292,7 +295,7 @@
         </div>
     </div>
 
-    <!-- Victory Modal -->
+    <!-- Victory / Milestone Modal -->
     <div id="victory-modal" class="hidden fixed inset-0 bg-stone-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-amber-400 p-6 sm:p-8 text-center">
             <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
@@ -300,14 +303,14 @@
             </div>
             <h3 class="font-serif text-2xl font-bold text-stone-900 mb-2">Optime!</h3>
             <p class="text-stone-600 text-sm mb-6">
-                You have successfully identified and declined all <span id="victory-count">9</span> Stage 5 vocabulary nouns!
+                You have completed <span id="victory-count" class="font-bold text-stone-900">5</span> nouns in a row! Keep going to master every declension!
             </p>
             <div class="flex justify-center gap-3">
-                <button onclick="closeVictoryModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-medium hover:bg-stone-50">
-                    Keep Reviewing
+                <button onclick="closeVictoryModal()" class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold shadow-md">
+                    Keep Practicing
                 </button>
-                <button onclick="resetPractice()" class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold shadow-md">
-                    Practice Again
+                <button onclick="resetPractice()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-medium hover:bg-stone-50">
+                    Reset Stats
                 </button>
             </div>
         </div>
@@ -382,9 +385,12 @@
         });
 
         // Application State
-        let currentIndex = 0;
+        let history = [];           // Sequence of noun indices shown so far
+        let historyPos = -1;        // Current pointer inside history
         let declensionSolved = false;
+        let currentWordCompleted = false;
         let masteredSet = new Set();
+        let completedCount = 0;
         let streak = 0;
         let lastFocusedInput = null;
 
@@ -430,15 +436,123 @@
             target.setSelectionRange(start + 1, start + 1);
         }
 
-        // Render current noun card
-        function loadWord(index) {
-            currentIndex = index;
+        // Smart random selector:
+        // 1. Avoids repeating any word within a ~10-word cooldown window (scaled gracefully if deck < 11 words).
+        // 2. Prevents streaks of > 2 words from the same declension (and penalizes consecutive same-declension picks).
+        function pickNextNounIndex() {
+            const total = NOUNS.length;
+            if (total <= 1) return 0;
+
+            const recentHistory = history.slice(0, historyPos + 1);
+            // Cooldown of 10 words, or total - 1 if the teacher's list has fewer than 11 nouns
+            const cooldown = Math.min(10, total - 1);
+            const recentWordIndices = new Set(recentHistory.slice(-cooldown));
+
+            // Determine recent declension streak
+            const recentDecs = recentHistory.slice(-2).map(idx => NOUNS[idx].declension);
+            const lastDec = recentDecs.length > 0 ? recentDecs[recentDecs.length - 1] : null;
+            const hasTwoInARow = recentDecs.length === 2 && recentDecs[0] === recentDecs[1];
+
+            // Build candidate pool excluding words in the cooldown window
+            let candidates = [];
+            for (let i = 0; i < total; i++) {
+                if (!recentWordIndices.has(i)) {
+                    candidates.push(i);
+                }
+            }
+            if (candidates.length === 0) {
+                for (let i = 0; i < total; i++) candidates.push(i);
+            }
+
+            // Strictly avoid 3 of the same declension in a row if another declension is available
+            if (hasTwoInARow) {
+                const nonStreakCandidates = candidates.filter(i => NOUNS[i].declension !== lastDec);
+                if (nonStreakCandidates.length > 0) {
+                    candidates = nonStreakCandidates;
+                }
+            }
+
+            // Weight candidates to strongly prefer switching declensions even after 1 word
+            const weightedPool = [];
+            candidates.forEach(idx => {
+                const sameDecAsLast = NOUNS[idx].declension === lastDec;
+                const weight = sameDecAsLast ? 1 : 4;
+                for (let w = 0; w < weight; w++) {
+                    weightedPool.push(idx);
+                }
+            });
+
+            return weightedPool[Math.floor(Math.random() * weightedPool.length)];
+        }
+
+        // Lightweight canvas confetti effect for 5, 10, 15... milestones
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#c84b31', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            const pieces = Array.from({ length: 140 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height * 0.4 - canvas.height * 0.4,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 6,
+                vy: Math.random() * 4 + 3,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.2
+            }));
+
+            let frame = 0;
+            const maxFrames = 160;
+
+            function animateConfetti() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.08; // gravity
+                    p.angle += p.spin;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.globalAlpha = Math.max(0, 1 - frame / maxFrames);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frame < maxFrames) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Render current noun card from history position
+        function loadWordFromHistory(pos) {
+            historyPos = pos;
+            const currentIndex = history[historyPos];
             declensionSolved = false;
+            currentWordCompleted = false;
             const noun = NOUNS[currentIndex];
 
-            // Update Header & Progress
-            document.getElementById('progress-label').textContent = `Noun ${currentIndex + 1} of ${NOUNS.length}`;
-            const pct = Math.round(((currentIndex + 1) / NOUNS.length) * 100);
+            // Update Previous button state
+            document.getElementById('prev-btn').disabled = historyPos <= 0;
+
+            // Update Header & Milestone Progress Bar
+            const nextMilestone = (Math.floor(completedCount / 5) + 1) * 5;
+            const progressInMilestone = completedCount % 5;
+            document.getElementById('progress-label').textContent = `Question ${historyPos + 1} • Completed: ${completedCount} (Confetti at ${nextMilestone})`;
+            const pct = Math.round((progressInMilestone / 5) * 100);
             document.getElementById('progress-bar').style.width = `${pct}%`;
 
             // Update Prompt
@@ -490,9 +604,19 @@
             renderPills();
         }
 
+        // Push a specific or randomly chosen noun onto history and display it
+        function advanceToNoun(specificIndex = null) {
+            // Trim any forward history if user clicked Previous earlier
+            history = history.slice(0, historyPos + 1);
+            const nextIdx = specificIndex !== null ? specificIndex : pickNextNounIndex();
+            history.push(nextIdx);
+            loadWordFromHistory(history.length - 1);
+        }
+
         // Step 1: Select Declension
         function selectDeclension(choice) {
             if (declensionSolved) return;
+            const currentIndex = history[historyPos];
             const noun = NOUNS[currentIndex];
             const btn = document.getElementById(`btn-dec-${choice}`);
             const feedback = document.getElementById('step-1-feedback');
@@ -531,6 +655,7 @@
         // Step 2: Check Chart Answers
         function checkChart() {
             if (!declensionSolved) return;
+            const currentIndex = history[historyPos];
             const noun = NOUNS[currentIndex];
             const fields = [
                 { key: 'nom-sg', expected: noun.nomSg },
@@ -588,28 +713,35 @@
                     document.getElementById(`input-${f}`).disabled = true;
                 });
 
-                const wasAlreadyMastered = masteredSet.has(noun.id);
                 masteredSet.add(noun.id);
-                if (!wasAlreadyMastered) {
+                if (!currentWordCompleted) {
+                    currentWordCompleted = true;
+                    completedCount++;
                     streak++;
                 }
                 updateScoreboard();
                 renderPills();
 
+                // Update milestone progress bar immediately on completion
+                const nextMilestone = (Math.floor(completedCount / 5) + 1) * 5;
+                const isMilestone = completedCount > 0 && completedCount % 5 === 0;
+                document.getElementById('progress-label').textContent = `Question ${historyPos + 1} • Completed: ${completedCount} (Confetti at ${nextMilestone})`;
+                document.getElementById('progress-bar').style.width = isMilestone ? '100%' : `${Math.round(((completedCount % 5) / 5) * 100)}%`;
+
                 document.getElementById('mastery-badge').classList.remove('hidden');
                 s2Feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200";
-                s2Feedback.innerHTML = `🎉 <strong>Optime!</strong> You declined <em>${noun.prompt}</em> accurately.`;
+                s2Feedback.innerHTML = isMilestone
+                    ? `🎉 <strong>Optime!</strong> That's <strong>${completedCount}</strong> completed nouns!`
+                    : `🎉 <strong>Optime!</strong> You declined <em>${noun.prompt}</em> accurately.`;
                 s2Feedback.classList.remove('hidden');
 
                 document.getElementById('check-btn').classList.add('hidden');
                 document.getElementById('next-btn').classList.remove('hidden');
                 document.getElementById('next-btn').focus();
 
-                if (masteredSet.size === NOUNS.length && !wasAlreadyMastered) {
-                    setTimeout(() => {
-                        document.getElementById('victory-count').textContent = NOUNS.length;
-                        document.getElementById('victory-modal').classList.remove('hidden');
-                    }, 500);
+                // Trigger confetti at 5, 10, 15, etc. successful words
+                if (isMilestone) {
+                    triggerConfetti();
                 }
             } else {
                 streak = 0;
@@ -621,13 +753,17 @@
         }
 
         function nextWord() {
-            const nextIdx = (currentIndex + 1) % NOUNS.length;
-            loadWord(nextIdx);
+            if (historyPos < history.length - 1) {
+                loadWordFromHistory(historyPos + 1);
+            } else {
+                advanceToNoun();
+            }
         }
 
         function prevWord() {
-            const prevIdx = (currentIndex - 1 + NOUNS.length) % NOUNS.length;
-            loadWord(prevIdx);
+            if (historyPos > 0) {
+                loadWordFromHistory(historyPos - 1);
+            }
         }
 
         function skipWord() {
@@ -635,19 +771,20 @@
         }
 
         function updateScoreboard() {
-            document.getElementById('score-display').textContent = `${masteredSet.size} / ${NOUNS.length}`;
+            document.getElementById('score-display').textContent = `${completedCount}`;
             document.getElementById('streak-display').textContent = `${streak} 🔥`;
         }
 
         function renderPills() {
             const container = document.getElementById('word-pills');
+            const currentIndex = history[historyPos];
             container.innerHTML = '';
             NOUNS.forEach((noun, idx) => {
                 const isMastered = masteredSet.has(noun.id);
                 const isCurrent = idx === currentIndex;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.onclick = () => loadWord(idx);
+                btn.onclick = () => advanceToNoun(idx);
 
                 let classes = "px-3 py-1.5 rounded-full text-xs font-semibold transition border ";
                 if (isCurrent) {
@@ -685,15 +822,18 @@
 
         function resetPractice() {
             masteredSet.clear();
+            completedCount = 0;
             streak = 0;
+            history = [];
+            historyPos = -1;
             updateScoreboard();
             closeVictoryModal();
-            loadWord(0);
+            advanceToNoun();
         }
 
-        // Initialize app
+        // Initialize app with a random noun
         updateScoreboard();
-        loadWord(0);
+        advanceToNoun();
     </script>
 </body>
 </html>
