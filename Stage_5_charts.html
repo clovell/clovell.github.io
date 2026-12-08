@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latin Declension Practice — CLC Stage 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        terracotta: {
+                            50: '#fdf4f2',
+                            100: '#fbe6e1',
+                            600: '#c84b31',
+                            700: '#a83a23',
+                        },
+                        parchment: {
+                            50: '#fcfaf5',
+                            100: '#f5efe2',
+                            200: '#e8dcc4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-parchment-100 text-stone-800 min-h-screen flex flex-col justify-between selection:bg-terracotta-600 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-stone-900 text-parchment-50 shadow-md border-b-4 border-terracotta-600">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-terracotta-600 flex items-center justify-center font-serif font-bold text-xl text-white shadow-inner">
+                    SPQR
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-50">Declension Trainer</h1>
+                    <p class="text-xs text-stone-400">Cambridge Latin Course • Stage 5</p>
+                </div>
+            </div>
+
+            <!-- Score & Streak Tracker -->
+            <div class="flex items-center gap-4 bg-stone-800 px-4 py-2 rounded-xl border border-stone-700">
+                <div class="text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Mastered</span>
+                    <span id="score-display" class="font-bold text-amber-400 text-base">0 / 9</span>
+                </div>
+                <div class="h-6 w-px bg-stone-700"></div>
+                <div class="text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-stone-400">Streak</span>
+                    <span id="streak-display" class="font-bold text-emerald-400 text-base">0 🔥</span>
+                </div>
+                <div class="h-6 w-px bg-stone-700"></div>
+                <button onclick="openReferenceModal()" class="text-xs bg-stone-700 hover:bg-stone-600 text-parchment-100 px-3 py-1.5 rounded-lg transition font-medium">
+                    Grammar Help
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Practice Area -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-10">
+        
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between text-xs font-medium text-stone-500 mb-1.5">
+                <span id="progress-label">Noun 1 of 9</span>
+                <span id="macron-hint-toggle" class="text-stone-500">Macrons (ā, ē, ī, ō, ū) are optional when typing</span>
+            </div>
+            <div class="w-full bg-parchment-200 rounded-full h-2.5 overflow-hidden">
+                <div id="progress-bar" class="bg-terracotta-600 h-2.5 rounded-full transition-all duration-500" style="width: 11%"></div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div id="card-container" class="bg-white rounded-2xl shadow-xl border border-parchment-200 overflow-hidden transition-all">
+            
+            <!-- Prompt Banner -->
+            <div class="bg-parchment-50 border-b border-parchment-200 p-6 sm:p-8 text-center relative">
+                <span id="mastery-badge" class="hidden absolute top-4 right-4 bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-200">
+                    ✓ Mastered
+                </span>
+                <p class="text-xs font-semibold uppercase tracking-widest text-terracotta-600 mb-2">Vocabulary Word</p>
+                <h2 id="target-word" class="font-serif text-4xl sm:text-5xl font-bold text-stone-900 mb-2">puella</h2>
+                <p id="target-meaning" class="text-stone-600 italic text-base sm:text-lg">"girl"</p>
+            </div>
+
+            <!-- STEP 1: Identify Declension -->
+            <div id="step-1-section" class="p-6 sm:p-8">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-6 h-6 rounded-full bg-terracotta-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h3 class="font-semibold text-stone-800 text-lg">Which declension does it belong to?</h3>
+                </div>
+                <p class="text-sm text-stone-600 mb-5">Select the declension group for <strong id="step-1-word" class="text-stone-900">puella</strong>.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" id="declension-buttons">
+                    <button type="button" onclick="selectDeclension(1)" id="btn-dec-1" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">1st Declension</span>
+                    </button>
+
+                    <button type="button" onclick="selectDeclension(2)" id="btn-dec-2" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">2nd Declension</span>
+                    </button>
+
+                    <button type="button" onclick="selectDeclension(3)" id="btn-dec-3" class="dec-btn p-4 rounded-xl border-2 border-stone-200 hover:border-terracotta-600 hover:bg-terracotta-50 transition text-center flex items-center justify-center group">
+                        <span class="font-serif font-bold text-lg text-stone-800 group-hover:text-terracotta-700">3rd Declension</span>
+                    </button>
+                </div>
+
+                <!-- Step 1 Feedback Box -->
+                <div id="step-1-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+            </div>
+
+            <!-- STEP 2: Fill Out the Chart (Locked until Step 1 is solved) -->
+            <div id="step-2-section" class="p-6 sm:p-8 bg-stone-50 border-t border-parchment-200 opacity-40 pointer-events-none transition-opacity duration-300">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="step-2-badge" class="w-6 h-6 rounded-full bg-stone-400 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <h3 class="font-semibold text-stone-800 text-lg">Complete the Stage 5 Chart</h3>
+                    </div>
+                    <!-- Macron Quick-Insert Toolbar -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-stone-500 mr-1">Insert macron:</span>
+                        <button type="button" onclick="insertMacron('ā')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ā</button>
+                        <button type="button" onclick="insertMacron('ē')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ē</button>
+                        <button type="button" onclick="insertMacron('ī')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ī</button>
+                        <button type="button" onclick="insertMacron('ō')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ō</button>
+                        <button type="button" onclick="insertMacron('ū')" class="w-7 h-7 rounded bg-white border border-stone-300 hover:bg-parchment-100 text-sm font-serif font-semibold shadow-sm">ū</button>
+                    </div>
+                </div>
+
+                <!-- Declension Table -->
+                <div class="overflow-x-auto rounded-xl border border-stone-300 bg-white shadow-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-stone-800 text-parchment-50 text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4 w-1/3">Case</th>
+                                <th class="py-3 px-4 w-1/3">Singular</th>
+                                <th class="py-3 px-4 w-1/3">Plural</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-sm">
+                            <!-- Nominative Row -->
+                            <tr>
+                                <td class="py-4 px-4 font-semibold text-stone-700 bg-parchment-50">
+                                    Nominative
+                                    <span class="block text-xs font-normal text-stone-500">Subject</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="relative">
+                                        <input type="text" id="input-nom-sg" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                                            placeholder="Nom. Sg."
+                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-nom-sg" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                    </div>
+                                    <p id="hint-nom-sg" class="hidden text-xs mt-1 font-medium"></p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="relative">
+                                        <input type="text" id="input-nom-pl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                                            placeholder="Nom. Pl."
+                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-nom-pl" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                    </div>
+                                    <p id="hint-nom-pl" class="hidden text-xs mt-1 font-medium"></p>
+                                </td>
+                            </tr>
+
+                            <!-- Accusative Row -->
+                            <tr>
+                                <td class="py-4 px-4 font-semibold text-stone-700 bg-parchment-50">
+                                    Accusative
+                                    <span class="block text-xs font-normal text-stone-500">Direct Object</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="relative">
+                                        <input type="text" id="input-acc-sg" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                                            placeholder="Acc. Sg."
+                                            class="chart-input w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-terracotta-600 focus:border-transparent font-medium text-stone-900">
+                                        <span id="icon-acc-sg" class="absolute right-2.5 top-2.5 text-sm font-bold"></span>
+                                    </div>
+                                    <p id="hint-acc-sg" class="hidden text-xs mt-1 font-medium"></p>
+                                </td>
+                                <td class="py-3 px-4 bg-stone-100 text-stone-400 italic text-xs text-center select-none">
+                                    <div class="py-2 px-3 rounded-lg border border-dashed border-stone-300">
+                                        Learned in Stage 8
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Step 2 Feedback Box -->
+                <div id="step-2-feedback" class="hidden mt-4 p-4 rounded-xl text-sm font-medium"></div>
+
+                <!-- Action Buttons -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="prevWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition">
+                            ← Previous
+                        </button>
+                        <button type="button" onclick="skipWord()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-sm font-medium transition">
+                            Skip →
+                        </button>
+                    </div>
+
+                    <div class="flex gap-3 ml-auto">
+                        <button type="button" id="check-btn" onclick="checkChart()" class="px-6 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-sm shadow-md transition transform active:scale-95">
+                            Check Answers
+                        </button>
+                        <button type="button" id="next-btn" onclick="nextWord()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition transform active:scale-95">
+                            Next Noun →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Selector Pills -->
+        <div class="mt-8">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3 text-center">Stage 5 Vocabulary Deck</p>
+            <div id="word-pills" class="flex flex-wrap justify-center gap-2">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Grammar Reference Modal -->
+    <div id="reference-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-parchment-200 overflow-hidden">
+            <div class="bg-stone-900 text-parchment-50 px-6 py-4 flex justify-between items-center">
+                <h3 class="font-serif font-bold text-lg">Stage 5 Noun Endings Guide</h3>
+                <button onclick="closeReferenceModal()" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-stone-700">
+                <p>In Stage 5 of the <em>Cambridge Latin Course</em>, nouns belong to three declensions:</p>
+                
+                <div class="overflow-x-auto rounded-xl border border-stone-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-parchment-100 text-stone-800 border-b border-stone-200">
+                                <th class="p-2.5">Case</th>
+                                <th class="p-2.5">1st Dec.</th>
+                                <th class="p-2.5">2nd Dec.</th>
+                                <th class="p-2.5">3rd Dec.</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200">
+                            <tr>
+                                <td class="p-2.5 font-semibold bg-stone-50">Nom. Sg.</td>
+                                <td class="p-2.5 font-mono">-a</td>
+                                <td class="p-2.5 font-mono">-us</td>
+                                <td class="p-2.5 italic text-stone-500">(various)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-semibold bg-stone-50">Acc. Sg.</td>
+                                <td class="p-2.5 font-mono">-am</td>
+                                <td class="p-2.5 font-mono">-um</td>
+                                <td class="p-2.5 font-mono">-em</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-semibold bg-stone-50">Nom. Pl.</td>
+                                <td class="p-2.5 font-mono">-ae</td>
+                                <td class="p-2.5 font-mono">-ī</td>
+                                <td class="p-2.5 font-mono">-ēs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                    <strong>Watch out for 3rd Declension stems!</strong><br>
+                    Words like <em>mercātor</em> (stem: <em>mercātōr-</em>) and <em>senex</em> (stem: <em>sen-</em>) change slightly before adding <strong>-em</strong> and <strong>-ēs</strong>!
+                </div>
+            </div>
+            <div class="bg-parchment-50 px-6 py-3 border-t border-parchment-200 text-right">
+                <button onclick="closeReferenceModal()" class="px-5 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-sm font-medium transition">
+                    Got it
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="hidden fixed inset-0 bg-stone-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-amber-400 p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                🏆
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-stone-900 mb-2">Optime!</h3>
+            <p class="text-stone-600 text-sm mb-6">
+                You have successfully identified and declined all <span id="victory-count">9</span> Stage 5 vocabulary nouns!
+            </p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeVictoryModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-medium hover:bg-stone-50">
+                    Keep Reviewing
+                </button>
+                <button onclick="resetPractice()" class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold shadow-md">
+                    Practice Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-stone-500">
+        Stage 5 Latin Grammar Trainer • Nominative Singular, Nominative Plural & Accusative Singular
+    </footer>
+
+    <!-- Load external teacher-editable vocabulary list -->
+    <script src="nouns.js"></script>
+
+    <script>
+        // Default fallback if nouns.js is missing
+        const DEFAULT_NOUNS = [
+            ["puella", "girl", 1]
+        ];
+
+        // Programmatically decline Stage 5 nouns (Nom. Sg., Acc. Sg., Nom. Pl.)
+        function declineNoun(nomSg, declension, customStem) {
+            const dec = Number(declension);
+            const stemProvided = customStem ? customStem.trim() : "";
+
+            if (dec === 1) {
+                // 1st Declension: drop -a (or use provided stem) -> -am, -ae
+                const stem = stemProvided || nomSg.replace(/a$/i, "");
+                return { nomSg, accSg: stem + "am", nomPl: stem + "ae" };
+            }
+
+            if (dec === 2) {
+                // 2nd Declension:
+                // - If a stem is explicitly provided (e.g., "liber" -> "libr"), use it
+                // - If it ends in -us (e.g., "servus"), strip -us
+                // - Otherwise keep full word as stem (e.g., "vir", "puer")
+                let stem = stemProvided;
+                if (!stem) {
+                    stem = /us$/i.test(nomSg) ? nomSg.replace(/us$/i, "") : nomSg;
+                }
+                return { nomSg, accSg: stem + "um", nomPl: stem + "ī" };
+            }
+
+            if (dec === 3) {
+                // 3rd Declension: use provided stem (or strip common endings if omitted) -> -em, -ēs
+                const stem = stemProvided || nomSg.replace(/(is|us|a|e)$/i, "");
+                return { nomSg, accSg: stem + "em", nomPl: stem + "ēs" };
+            }
+
+            return { nomSg, accSg: nomSg, nomPl: nomSg };
+        }
+
+        // Parse the compact teacher-editable array from nouns.js into noun objects
+        const rawList = (typeof window.LATIN_NOUNS !== 'undefined' && Array.isArray(window.LATIN_NOUNS) && window.LATIN_NOUNS.length > 0)
+            ? window.LATIN_NOUNS
+            : DEFAULT_NOUNS;
+
+        const NOUNS = rawList.map((item, idx) => {
+            if (Array.isArray(item)) {
+                const [nomSg, meaning, declension, stem] = item;
+                const forms = declineNoun(nomSg, declension, stem);
+                return {
+                    id: `${nomSg}_${idx}`,
+                    prompt: nomSg,
+                    meaning: meaning,
+                    declension: Number(declension),
+                    nomSg: forms.nomSg,
+                    accSg: forms.accSg,
+                    nomPl: forms.nomPl
+                };
+            }
+            return item;
+        });
+
+        // Application State
+// ... existing code ... -->
